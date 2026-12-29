@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Austin Liao</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -15,20 +18,20 @@
       padding: 24px;
       background: #fff;
       color: #000;
-      font-family: Helvetica, Arial, sans-serif;
+      font-family: "Inter Tight", Helvetica, Arial, sans-serif;
     }
-    figure { width: 100%; text-align: center; }
+    figure { width: 100%; max-width: 1200px; }
     img {
       display: block;
-      max-width: 100%;
-      width: min(1200px, 100%);
+      width: 100%;
       height: auto;
-      margin: 0 auto;
     }
     figcaption {
-      margin-top: 16px;
-      font-size: 1.25rem;
-      font-weight: 700;
+      margin-top: 14px;
+      font-size: clamp(1.125rem, 2vw, 1.5rem);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
     }
   </style>
 </head>
