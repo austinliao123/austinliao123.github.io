@@ -116,20 +116,26 @@
       // Crowd noise: builds as the text fills in, cuts to silence at the last line.
       // Browsers keep a page silent until the visitor clicks, taps or presses a key,
       // so it starts by itself where allowed and otherwise on the first of those.
-      const LOOP = [0.25, 12.25];  // seconds; the recording repeats every 12
-      const LOUDEST = 0.6;
+      // Three stretches of one real match recording (freesound.org/s/39733, CC0), as
+      // [loop start, loop end] in seconds. More of the crowd joins in; nothing is sped up.
+      const LAYERS = [
+        { loop: [0.3, 13.3], volume: () => 0.9 },                                 // murmur
+        { loop: [13.9, 27.9], volume: b => 0.8 * swell(b, 0.05, 0.6) },            // busy crowd
+        { loop: [28.5, 38], volume: b => 0.85 * swell(b, 0.5, 1) },                // full roar
+      ];
+      const swell = (b, from, to) => Math.sin(clamp((b - from) / (to - from)) * Math.PI / 2) ** 2;
       const cut = letters.length - ending;
-      let ctx, level, wanted = true, target = 0;
+      let ctx, level, wanted = true;
       const button = document.createElement('button');
       button.className = 'sound';
       button.type = 'button';
 
       function setCrowd(head) {
-        const build = clamp(head / cut);
-        target = head < cut ? LOUDEST * (0.12 + 0.88 * build ** 1.6) : 0;
         if (!level) return;
-        const quiet = !wanted || target === 0;
-        level.gain.setTargetAtTime(quiet ? 0 : target, ctx.currentTime, quiet ? 0.03 : 0.35);
+        const silent = !wanted || head >= cut;
+        level.gain.setTargetAtTime(silent ? 0 : 1, ctx.currentTime, silent ? 0.03 : 0.5);
+        // Slow to react, the way a crowd is, so it never tracks the scroll wheel.
+        LAYERS.forEach(l => l.gain.gain.setTargetAtTime(l.volume(clamp(head / cut)), ctx.currentTime, 0.7));
       }
       function label() {
         const on = wanted && ctx?.state === 'running';
@@ -145,14 +151,21 @@
         if (!AC) return;
         const file = await (await fetch('crowd.m4a')).arrayBuffer();
         ctx = new AC();
-        const source = ctx.createBufferSource();
-        source.buffer = await ctx.decodeAudioData(file);
-        source.loop = true;
-        [source.loopStart, source.loopEnd] = LOOP;
-        level = ctx.createGain();
-        level.gain.value = 0;
-        source.connect(level).connect(ctx.destination);
-        source.start();
+        const buffer = await ctx.decodeAudioData(file);
+        const master = ctx.createGain();
+        master.gain.value = 0;
+        master.connect(ctx.destination);
+        for (const l of LAYERS) {
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          [source.loopStart, source.loopEnd] = l.loop;
+          l.gain = ctx.createGain();
+          l.gain.gain.value = 0;
+          source.connect(l.gain).connect(master);
+          source.start(0, l.loop[0]);
+        }
+        level = master;
         ctx.onstatechange = () => {
           if (ctx.state === 'running') GESTURES.forEach(g => removeEventListener(g, firstGesture));
           label();
