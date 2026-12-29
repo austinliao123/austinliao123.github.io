@@ -32,6 +32,7 @@
       line-height: 1.22;
       letter-spacing: -0.02em;
     }
+    em { font-style: normal; color: rgb(214 0 28); }
     @media (max-height: 500px) {
       .stage { padding: 12px 24px; }
       figure { max-width: 120vh; }
@@ -56,7 +57,7 @@
     <div class="stage">
       <figure>
         <img src="zidane-headbutt-triptych.jpg" width="2400" height="901" alt="Triptych of Zinedine Zidane's headbutt">
-        <figcaption>Berlin, 2006. World Cup final. 1–1. Zinedine Zidane has ten minutes left in his career. The World Cup is within reach. Marco Materazzi insults his family. Zidane turns around. Headbutt. Red card. He walks right past the trophy. It was Against All Logic.</figcaption>
+        <figcaption>Berlin, 2006. World Cup final. 1–1. Zinedine Zidane has ten minutes left in his career. The World Cup is within reach. Marco Materazzi insults his family. Zidane turns around. Headbutt. Red card. He walks right past the trophy. It was <em>Against All Logic.</em></figcaption>
       </figure>
     </div>
   </main>
@@ -66,10 +67,12 @@
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       const GRAY = 208;   // starting color, 0 (black) to 255 (white)
-      const SPREAD = 14;  // how many letters are mid-fade at once
+      const SPREAD = 2;   // how many letters are mid-fade at once
       const main = document.querySelector('main');
       const p = document.querySelector('figcaption');
       const text = p.textContent;
+      const RED = [214, 0, 28];  // the last line, same as `em` in the styles
+      const ending = p.querySelector('em').textContent.replaceAll(' ', '').length;
 
       // Screen readers get the whole sentence; the split letters are visual only.
       const spoken = document.createElement('span');
@@ -99,8 +102,9 @@
         // Fill completes a little before the bottom, so the last line gets a beat.
         const head = clamp(scrollY / (room * 0.92)) * (letters.length + SPREAD);
         letters.forEach((s, i) => {
-          const v = Math.round(GRAY * (1 - clamp((head - i) / SPREAD)));
-          s.style.color = `rgb(${v} ${v} ${v})`;
+          const done = clamp((head - i) / SPREAD);
+          const to = i >= letters.length - ending ? RED : [0, 0, 0];
+          s.style.color = `rgb(${to.map(c => Math.round(GRAY + (c - GRAY) * done)).join(' ')})`;
         });
       }
       addEventListener('scroll', paint, { passive: true });
