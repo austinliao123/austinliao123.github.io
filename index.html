@@ -164,8 +164,9 @@
         { loop: [13.9, 27.9], volume: b => 0.8 * swell(b, 0.05, 0.6), after: 0.3 }, // busy crowd
         { loop: [28.5, 38], volume: b => 0.7 * swell(b, 0.5, 1), after: 0 },        // full roar
       ];
-      const POP = { start: 38.3, length: 6.5 };
+      const POP = { start: 38.3, length: 10 };  // swells for 2 seconds, then peaks
       const lastLine = letters.length - ending;
+      const popAt = lastLine - 6;  // starts on "It was", so it peaks on the last line
       const crowdFile = fetch('crowd.m4a', { priority: 'low' }).then(r => r.arrayBuffer());
       crowdFile.catch(() => {});
       let ctx, buffer, master, pop, popped = false, wanted = true;
@@ -182,11 +183,11 @@
 
       function setCrowd(head) {
         if (!master) return;
-        const now = ctx.currentTime, ended = head >= lastLine;
+        const now = ctx.currentTime, ended = head >= popAt;
         mute.classList.toggle('shown', head > 0);
         // Slow to react, the way a crowd is, so it never tracks the scroll wheel.
         for (const l of LAYERS) {
-          l.gain.gain.setTargetAtTime(ended ? l.after : l.volume(head / lastLine), now, ended ? 1.2 : 0.7);
+          l.gain.gain.setTargetAtTime(ended ? l.after : l.volume(head / popAt), now, ended ? 1.6 : 0.7);
         }
         if (ended && !popped) {
           popped = true;
@@ -195,7 +196,7 @@
           pop = ctx.createGain();
           source.connect(pop).connect(master);
           source.start(0, POP.start, POP.length);
-        } else if (popped && head < lastLine - 4) {  // scrolled back: ready to erupt again
+        } else if (popped && head < popAt - 4) {  // scrolled back: ready to erupt again
           popped = false;
           pop.gain.setTargetAtTime(0, now, 0.3);
         }
