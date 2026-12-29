@@ -53,7 +53,11 @@
       font-size: 0.875rem;
       color: #767676;
       cursor: pointer;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.4s, visibility 0.4s;
     }
+    .sound.shown { visibility: visible; opacity: 1; }
     .sound:hover, .sound:focus-visible { color: #000; }
     .sr {
       position: absolute;
@@ -119,7 +123,7 @@
       // Three stretches of one real match recording (freesound.org/s/39733, CC0), as
       // [loop start, loop end] in seconds. More of the crowd joins in; nothing is sped up.
       const LAYERS = [
-        { loop: [0.3, 13.3], volume: () => 0.9 },                                 // murmur
+        { loop: [0.3, 13.3], volume: b => 0.9 * swell(b, 0, 0.06) },             // murmur, from the first scroll
         { loop: [13.9, 27.9], volume: b => 0.8 * swell(b, 0.05, 0.6) },            // busy crowd
         { loop: [28.5, 38], volume: b => 0.85 * swell(b, 0.5, 1) },                // full roar
       ];
@@ -133,16 +137,16 @@
       function setCrowd(head) {
         if (!level) return;
         const silent = !wanted || head >= cut;
+        // The mute button is only there while there is something to mute.
+        button.classList.toggle('shown', ctx.state === 'running' && head > 0 && head < cut);
         level.gain.setTargetAtTime(silent ? 0 : 1, ctx.currentTime, silent ? 0.03 : 0.5);
         // Slow to react, the way a crowd is, so it never tracks the scroll wheel.
         LAYERS.forEach(l => l.gain.gain.setTargetAtTime(l.volume(clamp(head / cut)), ctx.currentTime, 0.7));
       }
       function label() {
-        const on = wanted && ctx?.state === 'running';
-        button.textContent = on ? 'Sound on' : 'Sound off';
-        button.setAttribute('aria-pressed', on);
+        button.textContent = wanted ? 'Mute' : 'Unmute';
       }
-      const GESTURES = ['pointerup', 'click', 'keydown'];
+      const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
       function firstGesture(e) {
         if (!button.contains(e.target)) ctx.resume();
       }
@@ -173,8 +177,7 @@
         };
         GESTURES.forEach(g => addEventListener(g, firstGesture));
         button.onclick = () => {
-          wanted = ctx.state === 'running' ? !wanted : true;
-          ctx.resume();
+          wanted = !wanted;
           label();
           paint();
         };
