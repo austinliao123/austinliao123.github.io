@@ -10,42 +10,36 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      padding: 0 24px;
       background: #fff;
       color: #000;
       font-family: "Inter Tight", Helvetica, Arial, sans-serif;
     }
-    .hero {
-      min-height: 88vh;
-      min-height: 88svh;
+    .stage {
+      min-height: 100vh;
+      min-height: 100svh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 0;
+      padding: 24px;
     }
-    figure, .story { width: 100%; max-width: 1200px; margin: 0 auto; }
-    img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
+    /* Photo and text share one width, capped so both fit on one screen. */
+    figure { width: 100%; max-width: min(1200px, 150vh); }
+    img { display: block; width: 100%; height: auto; }
     figcaption {
-      margin-top: 14px;
-      font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+      margin-top: 18px;
+      font-size: clamp(1.25rem, 2.1vw, 1.875rem);
       font-weight: 400;
-      line-height: 1.1;
+      line-height: 1.22;
       letter-spacing: -0.02em;
     }
-    .story { padding-bottom: 24px; }
-    .story p {
-      font-size: clamp(1.75rem, 4.2vw, 3.5rem);
-      line-height: 1.15;
-      letter-spacing: -0.025em;
+    @media (max-height: 500px) {
+      .stage { padding: 12px 24px; }
+      figure { max-width: 120vh; }
+      figcaption { margin-top: 10px; font-size: 0.9375rem; }
     }
-    /* Added by the script: pins the text while its letters fill in. */
-    .story.scrub { padding-bottom: 0; }
-    .story.scrub p { position: sticky; top: var(--pin, 24px); }
-    .story.scrub::after { content: ""; display: block; height: 100vh; height: 100svh; }
+    /* Added by the script: holds the screen still while the letters fill in. */
+    .scrub { height: 220vh; height: 220svh; }
+    .scrub .stage { position: sticky; top: 0; }
     .word { white-space: nowrap; }
     .sr {
       position: absolute;
@@ -59,15 +53,12 @@
 </head>
 <body>
   <main>
-    <div class="hero">
+    <div class="stage">
       <figure>
         <img src="zidane-headbutt-triptych.jpg" width="2400" height="901" alt="Triptych of Zinedine Zidane's headbutt">
-        <figcaption>Against All Logic</figcaption>
+        <figcaption>Berlin, 2006. World Cup final. 1–1. Zinedine Zidane has ten minutes left in his career. The World Cup is within reach. Marco Materazzi insults his family. Zidane turns around. Headbutt. Red card. He walks right past the trophy. It was Against All Logic.</figcaption>
       </figure>
     </div>
-    <section class="story">
-      <p>Berlin, 2006. World Cup final. 1–1. Zinedine Zidane has ten minutes left in his career. The World Cup is within reach. Marco Materazzi insults his family. Zidane turns around. Headbutt. Red card. He walks right past the trophy. It was Against All Logic.</p>
-    </section>
   </main>
   <script>
     (() => {
@@ -76,8 +67,8 @@
 
       const GRAY = 208;   // starting color, 0 (black) to 255 (white)
       const SPREAD = 14;  // how many letters are mid-fade at once
-      const story = document.querySelector('.story');
-      const p = story.querySelector('p');
+      const main = document.querySelector('main');
+      const p = document.querySelector('figcaption');
       const text = p.textContent;
 
       // Screen readers get the whole sentence; the split letters are visual only.
@@ -100,29 +91,21 @@
         visual.append(word);
       });
       p.replaceChildren(spoken, visual);
-      story.classList.add('scrub');
+      main.classList.add('scrub');
 
       const clamp = n => Math.min(1, Math.max(0, n));
       function paint() {
-        const vh = document.documentElement.clientHeight;
-        const box = story.getBoundingClientRect();
-        const start = vh * 0.6;                 // text is well into view
-        const end = vh - box.height + vh * 0.1; // just before the page ends
-        const head = clamp((start - box.top) / (start - end)) * (letters.length + SPREAD);
+        const room = main.offsetHeight - document.documentElement.clientHeight;
+        // Fill completes a little before the bottom, so the last line gets a beat.
+        const head = clamp(scrollY / (room * 0.92)) * (letters.length + SPREAD);
         letters.forEach((s, i) => {
           const v = Math.round(GRAY * (1 - clamp((head - i) / SPREAD)));
           s.style.color = `rgb(${v} ${v} ${v})`;
         });
       }
-      function layout() {
-        const vh = document.documentElement.clientHeight;
-        story.style.setProperty('--pin', Math.max(24, (vh - p.offsetHeight) / 2) + 'px');
-        paint();
-      }
       addEventListener('scroll', paint, { passive: true });
-      addEventListener('resize', layout);
-      document.fonts.ready.then(layout);
-      layout();
+      addEventListener('resize', paint);
+      paint();
     })();
   </script>
 </body>
