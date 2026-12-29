@@ -42,6 +42,24 @@
     .scrub { height: 220vh; height: 220svh; }
     .scrub .stage { position: sticky; top: 0; }
     .word { white-space: nowrap; }
+    .waiting { overflow: hidden; }
+    .enter {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: #fff;
+      color: #000;
+      font: inherit;
+      font-size: clamp(1.25rem, 2.1vw, 1.875rem);
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: opacity 0.6s;
+    }
+    .enter:hover { color: rgb(16 144 250); }
+    .enter:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+    .enter.gone { opacity: 0; pointer-events: none; }
     .sound {
       position: fixed;
       right: 12px;
@@ -117,47 +135,76 @@
 
       const clamp = n => Math.min(1, Math.max(0, n));
 
-      // Crowd noise: builds as the text fills in, cuts to silence at the last line.
-      // Browsers keep a page silent until the visitor clicks, taps or presses a key,
-      // so it starts by itself where allowed and otherwise on the first of those.
-      // Three stretches of one real match recording (freesound.org/s/39733, CC0), as
-      // [loop start, loop end] in seconds. More of the crowd joins in; nothing is sped up.
-      const LAYERS = [
-        { loop: [0.3, 13.3], volume: b => 0.9 * swell(b, 0, 0.06) },             // murmur, from the first scroll
-        { loop: [13.9, 27.9], volume: b => 0.8 * swell(b, 0.05, 0.6) },            // busy crowd
-        { loop: [28.5, 38], volume: b => 0.85 * swell(b, 0.5, 1) },                // full roar
-      ];
+      // Enter screen. Browsers keep a page silent until the visitor clicks, taps or
+      // presses a key, so this one click is what lets the crowd play while scrolling.
+      const enter = document.createElement('button');
+      enter.className = 'enter';
+      enter.type = 'button';
+      enter.textContent = 'Enter';
+      document.body.append(enter);
+      document.documentElement.classList.add('waiting');
+      history.scrollRestoration = 'manual';
+      scrollTo(0, 0);
+      enter.focus({ focusVisible: false });
+      enter.onclick = () => {
+        enter.onclick = null;
+        document.documentElement.classList.remove('waiting');
+        enter.classList.add('gone');
+        enter.blur();
+        setTimeout(() => enter.remove(), 700);
+        startCrowd().catch(() => {});  // without sound, the page still works
+      };
+
+      // Crowd noise: builds as the text fills in, then erupts at the last line.
+      // Everything is cut from one real match recording (freesound.org/s/39733, CC0).
+      // Loops are [start, end] in seconds; `after` is the volume once the pop has hit.
       const swell = (b, from, to) => Math.sin(clamp((b - from) / (to - from)) * Math.PI / 2) ** 2;
-      const cut = letters.length - ending;
-      let ctx, level, wanted = true;
-      const button = document.createElement('button');
-      button.className = 'sound';
-      button.type = 'button';
+      const LAYERS = [
+        { loop: [0.3, 13.3], volume: b => 0.9 * swell(b, 0, 0.06), after: 0.9 },    // murmur
+        { loop: [13.9, 27.9], volume: b => 0.8 * swell(b, 0.05, 0.6), after: 0.3 }, // busy crowd
+        { loop: [28.5, 38], volume: b => 0.7 * swell(b, 0.5, 1), after: 0 },        // full roar
+      ];
+      const POP = { start: 38.3, length: 6.5 };
+      const lastLine = letters.length - ending;
+      const crowdFile = fetch('crowd.m4a', { priority: 'low' }).then(r => r.arrayBuffer());
+      crowdFile.catch(() => {});
+      let ctx, buffer, master, pop, popped = false, wanted = true;
+      const mute = document.createElement('button');
+      mute.className = 'sound';
+      mute.type = 'button';
+      mute.textContent = 'Mute';
+      mute.onclick = () => {
+        wanted = !wanted;
+        mute.textContent = wanted ? 'Mute' : 'Unmute';
+        master.gain.setTargetAtTime(wanted ? 1 : 0, ctx.currentTime, 0.03);
+      };
+      document.body.append(mute);
 
       function setCrowd(head) {
-        if (!level) return;
-        const silent = !wanted || head >= cut;
-        // The mute button is only there while there is something to mute.
-        button.classList.toggle('shown', ctx.state === 'running' && head > 0 && head < cut);
-        level.gain.setTargetAtTime(silent ? 0 : 1, ctx.currentTime, silent ? 0.03 : 0.5);
+        if (!master) return;
+        const now = ctx.currentTime, ended = head >= lastLine;
+        mute.classList.toggle('shown', head > 0);
         // Slow to react, the way a crowd is, so it never tracks the scroll wheel.
-        LAYERS.forEach(l => l.gain.gain.setTargetAtTime(l.volume(clamp(head / cut)), ctx.currentTime, 0.7));
+        for (const l of LAYERS) {
+          l.gain.gain.setTargetAtTime(ended ? l.after : l.volume(head / lastLine), now, ended ? 1.2 : 0.7);
+        }
+        if (ended && !popped) {
+          popped = true;
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          pop = ctx.createGain();
+          source.connect(pop).connect(master);
+          source.start(0, POP.start, POP.length);
+        } else if (popped && head < lastLine - 4) {  // scrolled back: ready to erupt again
+          popped = false;
+          pop.gain.setTargetAtTime(0, now, 0.3);
+        }
       }
-      function label() {
-        button.textContent = wanted ? 'Mute' : 'Unmute';
-      }
-      const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
-      function firstGesture(e) {
-        if (!button.contains(e.target)) ctx.resume();
-      }
-      async function loadCrowd() {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        const file = await (await fetch('crowd.m4a')).arrayBuffer();
-        ctx = new AC();
-        const buffer = await ctx.decodeAudioData(file);
-        const master = ctx.createGain();
-        master.gain.value = 0;
+      async function startCrowd() {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        ctx.resume();
+        buffer = await ctx.decodeAudioData(await crowdFile);
+        master = ctx.createGain();
         master.connect(ctx.destination);
         for (const l of LAYERS) {
           const source = ctx.createBufferSource();
@@ -169,28 +216,9 @@
           source.connect(l.gain).connect(master);
           source.start(0, l.loop[0]);
         }
-        level = master;
-        ctx.onstatechange = () => {
-          if (ctx.state === 'running') GESTURES.forEach(g => removeEventListener(g, firstGesture));
-          label();
-          paint();
-        };
-        GESTURES.forEach(g => addEventListener(g, firstGesture));
-        button.onclick = () => {
-          wanted = !wanted;
-          label();
-          paint();
-        };
-        document.addEventListener('visibilitychange', () => {
-          if (document.hidden) { if (ctx.state === 'running') { ctx.suspend(); resumeOnReturn = true; } }
-          else if (resumeOnReturn) { resumeOnReturn = false; ctx.resume(); }
-        });
-        label();
-        document.body.append(button);
+        document.addEventListener('visibilitychange', () => document.hidden ? ctx.suspend() : ctx.resume());
         paint();
-        ctx.resume();
       }
-      let resumeOnReturn = false;
       function paint() {
         const room = story.offsetHeight - document.documentElement.clientHeight;
         // Fill completes a little before the section ends, so the last line gets a beat.
@@ -205,9 +233,6 @@
       addEventListener('scroll', paint, { passive: true });
       addEventListener('resize', paint);
       paint();
-      // After everything else, so the sound never slows the page down.
-      const start = () => loadCrowd().catch(() => {});
-      if (document.readyState === 'complete') start(); else addEventListener('load', start);
     })();
   </script>
 </body>
