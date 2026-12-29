@@ -32,7 +32,7 @@
       line-height: 1.22;
       letter-spacing: 0.01em;
     }
-    em { font-style: normal; color: rgb(214 0 28); }
+    em { font-style: normal; color: rgb(16 144 250); }
     @media (max-height: 500px) {
       .stage { padding: 12px 24px; }
       figure { max-width: 120vh; }
@@ -71,7 +71,7 @@
       const main = document.querySelector('main');
       const p = document.querySelector('figcaption');
       const text = p.textContent;
-      const RED = [214, 0, 28];  // the last line, same as `em` in the styles
+      const AZURE = [16, 144, 250]; // the last line, same as `em` in the styles
       const ending = p.querySelector('em').textContent.replaceAll(' ', '').length;
 
       // Screen readers get the whole sentence; the split letters are visual only.
@@ -103,7 +103,7 @@
         const head = clamp(scrollY / (room * 0.92)) * (letters.length + SPREAD);
         letters.forEach((s, i) => {
           const done = clamp((head - i) / SPREAD);
-          const to = i >= letters.length - ending ? RED : [0, 0, 0];
+          const to = i >= letters.length - ending ? AZURE : [0, 0, 0];
           s.style.color = `rgb(${to.map(c => Math.round(GRAY + (c - GRAY) * done)).join(' ')})`;
         });
       }
