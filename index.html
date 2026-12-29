@@ -157,19 +157,21 @@
 
       // Crowd noise: builds as the text fills in, then erupts at the last line.
       // Everything is cut from one real match recording (freesound.org/s/39733, CC0).
-      // Loops are [start, end] in seconds; `after` is the volume once the pop has hit.
+      // Three loops play the whole time and only their volumes move, so there is never
+      // a new sound cutting in: the eruption is the same cheering crowd, rising.
       const swell = (b, from, to) => Math.sin(clamp((b - from) / (to - from)) * Math.PI / 2) ** 2;
       const LAYERS = [
-        { loop: [0.3, 13.3], volume: b => 0.9 * swell(b, 0, 0.06), after: 0.9 },    // murmur
-        { loop: [13.9, 27.9], volume: b => 0.8 * swell(b, 0.05, 0.6), after: 0.3 }, // busy crowd
-        { loop: [28.5, 38], volume: b => 0.7 * swell(b, 0.5, 1), after: 0 },        // full roar
+        { loop: [0.3, 13.3], volume: b => 0.6 * swell(b, 0, 0.06), after: 0.6 },     // murmur
+        { loop: [13.9, 27.9], volume: b => 0.45 * swell(b, 0.05, 0.7), after: 0.25 }, // busy crowd
+        { loop: [28.5, 40.5], volume: b => 0.09 * swell(b, 0.3, 1), after: 0.004 },   // cheering
       ];
-      const POP = { start: 38.3, length: 10 };  // swells for 2 seconds, then peaks
+      const cheer = LAYERS[2];
+      const POP = { rise: 2.8, hold: 3, fall: 1.8, peak: 0.95 };  // seconds, and volume
       const lastLine = letters.length - ending;
-      const popAt = lastLine - 6;  // starts on "It was", so it peaks on the last line
+      const popAt = lastLine - 12;  // starts on "trophy", so it peaks on the last line
       const crowdFile = fetch('crowd.m4a', { priority: 'low' }).then(r => r.arrayBuffer());
       crowdFile.catch(() => {});
-      let ctx, buffer, master, pop, popped = false, wanted = true;
+      let ctx, master, popped = false, wanted = true;
       const mute = document.createElement('button');
       mute.className = 'sound';
       mute.type = 'button';
@@ -183,28 +185,39 @@
 
       function setCrowd(head) {
         if (!master) return;
-        const now = ctx.currentTime, ended = head >= popAt;
+        const now = ctx.currentTime;
         mute.classList.toggle('shown', head > 0);
+        if (head >= popAt) {
+          if (!popped) erupt(now);
+          return;
+        }
+        if (popped) {
+          if (head > popAt - 4) return;
+          popped = false;  // scrolled back: ready to erupt again
+          LAYERS.forEach(l => holdLevel(l.gain.gain, now));
+        }
         // Slow to react, the way a crowd is, so it never tracks the scroll wheel.
-        for (const l of LAYERS) {
-          l.gain.gain.setTargetAtTime(ended ? l.after : l.volume(head / popAt), now, ended ? 1.6 : 0.7);
-        }
-        if (ended && !popped) {
-          popped = true;
-          const source = ctx.createBufferSource();
-          source.buffer = buffer;
-          pop = ctx.createGain();
-          source.connect(pop).connect(master);
-          source.start(0, POP.start, POP.length);
-        } else if (popped && head < popAt - 4) {  // scrolled back: ready to erupt again
-          popped = false;
-          pop.gain.setTargetAtTime(0, now, 0.3);
-        }
+        LAYERS.forEach(l => l.gain.gain.setTargetAtTime(l.volume(head / popAt), now, 0.7));
+      }
+      function holdLevel(param, now) {
+        const level = param.value;
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(level, now);
+      }
+      function erupt(now) {
+        popped = true;
+        LAYERS.forEach(l => holdLevel(l.gain.gain, now));
+        LAYERS.forEach(l => l !== cheer && l.gain.gain.setTargetAtTime(l.after, now, 1.5));
+        // An even rise in decibels is what the ear hears as steady, with no step in it.
+        const g = cheer.gain.gain;
+        g.setValueAtTime(Math.max(g.value, 0.004), now);
+        g.exponentialRampToValueAtTime(POP.peak, now + POP.rise);
+        g.setTargetAtTime(cheer.after, now + POP.rise + POP.hold, POP.fall);
       }
       async function startCrowd() {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         ctx.resume();
-        buffer = await ctx.decodeAudioData(await crowdFile);
+        const buffer = await ctx.decodeAudioData(await crowdFile);
         master = ctx.createGain();
         master.connect(ctx.destination);
         for (const l of LAYERS) {
