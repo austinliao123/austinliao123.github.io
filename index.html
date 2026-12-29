@@ -166,8 +166,8 @@
         { loop: [28.5, 40.5], volume: b => 0.09 * swell(b, 0.3, 1), after: 0.004 },   // cheering
       ];
       const cheer = LAYERS[2];
-      const POP = { rise: 2.8, hold: 3, fall: 1.8, peak: 0.6 };  // seconds, and volume
-      const ROAR = { start: 40.8, length: 8.5, delay: 1.2 };  // breaks 1.2 s into the clip
+      const POP = { rise: 2.8, hold: 6.5, fall: 2, peak: 0.45 };  // seconds, and volume
+      const ROAR = { start: 40.8, length: 14, delay: 1.2 };  // breaks 1.2 s into the clip
       const lastLine = letters.length - ending;
       const popAt = lastLine - 12;  // starts on "trophy", so it peaks on the last line
       const crowdFile = fetch('crowd.m4a', { priority: 'low' }).then(r => r.arrayBuffer());
