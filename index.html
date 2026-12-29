@@ -22,10 +22,6 @@
       justify-content: center;
       padding: 24px;
     }
-    /* Extra pause between sections; phones already have a tall gap. */
-    @media (min-width: 700px) {
-      .story + .stage { margin-top: 50vh; }
-    }
     /* Photo and text share one width, capped so both fit on one screen. */
     figure { width: 100%; max-width: min(1200px, 150vh); }
     img { display: block; width: 100%; height: auto; }
@@ -79,11 +75,6 @@
         </figure>
       </div>
     </section>
-    <section class="stage">
-      <figure>
-        <img src="dune-part-two-2400.webp" srcset="dune-part-two-1200.webp 1200w, dune-part-two-2400.webp 2400w" sizes="(min-width: 1248px) 1200px, calc(100vw - 48px)" width="2400" height="1264" loading="lazy" alt="Still from Dune: Part Two: a woman in a beaded metallic headpiece, lit from the side against a dark background">
-      </figure>
-    </section>
   </main>
   <script>
     (() => {
@@ -128,7 +119,7 @@
       const LOOP = [0.25, 12.25];  // seconds; the recording repeats every 12
       const LOUDEST = 0.6;
       const cut = letters.length - ending;
-      let ctx, level, tone, wanted = true, target = 0;
+      let ctx, level, wanted = true, target = 0;
       const button = document.createElement('button');
       button.className = 'sound';
       button.type = 'button';
@@ -139,7 +130,6 @@
         if (!level) return;
         const quiet = !wanted || target === 0;
         level.gain.setTargetAtTime(quiet ? 0 : target, ctx.currentTime, quiet ? 0.03 : 0.35);
-        tone.frequency.setTargetAtTime(900 + 9000 * build ** 2, ctx.currentTime, 0.35);
       }
       function label() {
         const on = wanted && ctx?.state === 'running';
@@ -159,11 +149,9 @@
         source.buffer = await ctx.decodeAudioData(file);
         source.loop = true;
         [source.loopStart, source.loopEnd] = LOOP;
-        tone = ctx.createBiquadFilter();
-        tone.type = 'lowpass';
         level = ctx.createGain();
         level.gain.value = 0;
-        source.connect(tone).connect(level).connect(ctx.destination);
+        source.connect(level).connect(ctx.destination);
         source.start();
         ctx.onstatechange = () => {
           if (ctx.state === 'running') GESTURES.forEach(g => removeEventListener(g, firstGesture));
