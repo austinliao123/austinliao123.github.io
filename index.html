@@ -10,17 +10,20 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      min-height: 100vh;
-      min-height: 100svh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+      padding: 0 24px;
       background: #fff;
       color: #000;
       font-family: "Inter Tight", Helvetica, Arial, sans-serif;
     }
-    figure { width: 100%; max-width: 1200px; }
+    .hero {
+      min-height: 88vh;
+      min-height: 88svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 0;
+    }
+    figure, .story { width: 100%; max-width: 1200px; margin: 0 auto; }
     img {
       display: block;
       width: 100%;
@@ -33,12 +36,94 @@
       line-height: 1.1;
       letter-spacing: -0.02em;
     }
+    .story { padding-bottom: 24px; }
+    .story p {
+      font-size: clamp(1.75rem, 4.2vw, 3.5rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    /* Added by the script: pins the text while its letters fill in. */
+    .story.scrub { padding-bottom: 0; }
+    .story.scrub p { position: sticky; top: var(--pin, 24px); }
+    .story.scrub::after { content: ""; display: block; height: 100vh; height: 100svh; }
+    .word { white-space: nowrap; }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
-  <figure>
-    <img src="zidane-headbutt-triptych.jpg" width="2400" height="901" alt="Triptych of Zinedine Zidane's headbutt">
-    <figcaption>Against All Logic</figcaption>
-  </figure>
+  <main>
+    <div class="hero">
+      <figure>
+        <img src="zidane-headbutt-triptych.jpg" width="2400" height="901" alt="Triptych of Zinedine Zidane's headbutt">
+        <figcaption>Against All Logic</figcaption>
+      </figure>
+    </div>
+    <section class="story">
+      <p>Berlin, 2006. World Cup final. 1–1. Zinedine Zidane has ten minutes left in his career. The World Cup is within reach. Marco Materazzi insults his family. Zidane turns around. Headbutt. Red card. He walks right past the trophy. It was Against All Logic.</p>
+    </section>
+  </main>
+  <script>
+    (() => {
+      // Without JavaScript, or with reduced motion on, the text is simply black.
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const GRAY = 208;   // starting color, 0 (black) to 255 (white)
+      const SPREAD = 14;  // how many letters are mid-fade at once
+      const story = document.querySelector('.story');
+      const p = story.querySelector('p');
+      const text = p.textContent;
+
+      // Screen readers get the whole sentence; the split letters are visual only.
+      const spoken = document.createElement('span');
+      spoken.className = 'sr';
+      spoken.textContent = text;
+      const visual = document.createElement('span');
+      visual.setAttribute('aria-hidden', 'true');
+      const letters = [];
+      text.split(' ').forEach((w, i) => {
+        if (i) visual.append(' ');
+        const word = document.createElement('span');
+        word.className = 'word';
+        for (const ch of w) {
+          const s = document.createElement('span');
+          s.textContent = ch;
+          word.append(s);
+          letters.push(s);
+        }
+        visual.append(word);
+      });
+      p.replaceChildren(spoken, visual);
+      story.classList.add('scrub');
+
+      const clamp = n => Math.min(1, Math.max(0, n));
+      function paint() {
+        const vh = document.documentElement.clientHeight;
+        const box = story.getBoundingClientRect();
+        const start = vh * 0.6;                 // text is well into view
+        const end = vh - box.height + vh * 0.1; // just before the page ends
+        const head = clamp((start - box.top) / (start - end)) * (letters.length + SPREAD);
+        letters.forEach((s, i) => {
+          const v = Math.round(GRAY * (1 - clamp((head - i) / SPREAD)));
+          s.style.color = `rgb(${v} ${v} ${v})`;
+        });
+      }
+      function layout() {
+        const vh = document.documentElement.clientHeight;
+        story.style.setProperty('--pin', Math.max(24, (vh - p.offsetHeight) / 2) + 'px');
+        paint();
+      }
+      addEventListener('scroll', paint, { passive: true });
+      addEventListener('resize', layout);
+      document.fonts.ready.then(layout);
+      layout();
+    })();
+  </script>
 </body>
 </html>
