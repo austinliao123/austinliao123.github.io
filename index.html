@@ -162,12 +162,12 @@
       const swell = (b, from, to) => Math.sin(clamp((b - from) / (to - from)) * Math.PI / 2) ** 2;
       const LAYERS = [
         { loop: [0.3, 13.3], volume: b => 0.6 * swell(b, 0, 0.06), after: 0.6 },     // murmur
-        { loop: [13.9, 27.9], volume: b => 0.45 * swell(b, 0.05, 0.7), after: 0.25 }, // busy crowd
+        { loop: [13.9, 27.9], volume: b => 0.45 * swell(b, 0.05, 0.7), after: 0.35 }, // busy crowd
         { loop: [28.5, 40.5], volume: b => 0.09 * swell(b, 0.3, 1), after: 0.004 },   // cheering
       ];
       const cheer = LAYERS[2];
-      const POP = { rise: 2.8, hold: 6.5, fall: 2, peak: 0.45 };  // seconds, and volume
-      const ROAR = { start: 40.8, length: 14, delay: 1.2 };  // breaks 1.2 s into the clip
+      const POP = { rise: 2.8, hold: 7, fall: 6, peak: 0.45 };  // seconds, and volume
+      const ROAR = { start: 40.8, length: 23, delay: 1.2 };  // breaks 1.2 s into the clip
       const lastLine = letters.length - ending;
       const popAt = lastLine - 12;  // starts on "trophy", so it peaks on the last line
       const crowdFile = fetch('crowd.m4a', { priority: 'low' }).then(r => r.arrayBuffer());
