@@ -1,34 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Austin Liao</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Austin Liao</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #fff;
+      color: #000;
+      font-family: Helvetica, Arial, sans-serif;
+    }
+    figure { width: 100%; text-align: center; }
+    img {
+      display: block;
+      max-width: 100%;
+      width: min(1200px, 100%);
+      height: auto;
+      margin: 0 auto;
+    }
+    figcaption {
+      margin-top: 16px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+  </style>
 </head>
-<body class="about">
-    <header>
-        <nav>
-            <a href="/index.html">home</a>
-
-            <a href="/writing.html">writing</a>
-          
-            <a href="/work.html">work</a>
-        </nav>
-    </header>
-    <main>
-        <img src="profile.jpeg">
-        <h1>Hi, I'm Austin</h1>
-        <p>
-            I like things that are both beautiful and useful.
-            <br>
-            I am currently working at <a href="https://atomic.vc/">Atomic</a>.
-        </p>
-        
-        <!-- Add your content sections here -->
-    </main>
-    <footer>
-        <!-- Add footer content here -->
-    </footer>
+<body>
+  <figure>
+    <img src="zidane-headbutt-triptych.jpg" width="2400" height="901" alt="Triptych of Zinedine Zidane's headbutt">
+    <figcaption>Against All Logic</figcaption>
+  </figure>
 </body>
 </html>
