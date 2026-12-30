@@ -29,12 +29,11 @@
     img { display: block; width: 100%; height: auto; }
     figcaption {
       margin-top: 18px;
-      font-size: clamp(1.0625rem, min(1.7vw, 2.9vh), 1.5rem);
+      font-size: clamp(1.25rem, 2.1vw, 1.875rem);
       font-weight: 400;
       line-height: 1.22;
       letter-spacing: 0.01em;
     }
-    figcaption p + p { margin-top: 0.5em; }
     .about {
       display: flex;
       align-items: center;
@@ -58,8 +57,7 @@
     @media (max-height: 500px) {
       .stage { padding: 12px 24px; }
       figure { max-width: 120vh; }
-      figcaption { margin-top: 10px; font-size: 0.875rem; }
-      figcaption p + p { margin-top: 0.3em; }
+      figcaption { margin-top: 10px; font-size: 0.9375rem; }
       .about { max-width: 150vh; font-size: 0.9375rem; }
       .about img { width: 125px; }
     }
@@ -125,11 +123,7 @@
         <figure>
           <img src="zidane-headbutt-triptych.jpg" width="2400" height="901" alt="Triptych of Zinedine Zidane's headbutt">
           <figcaption>
-          <p>Berlin, 2006. World Cup final. 1–1.</p>
-          <p>There are ten minutes left in Zidane’s career. The World Cup is within reach.</p>
-          <p>Then, Marco Materazzi insults his family. Zidane turns around. He headbutts him. Red&nbsp;card.</p>
-          <p>On his way to the locker room, he walks right past the trophy.</p>
-          <p>It was <em>Against All Logic.</em></p>
+          <p>Berlin, 2006. World Cup final. 1–1. There are ten minutes left in Zidane’s career. The World Cup is within reach. Then, Marco Materazzi insults his family. Zidane turns around. He headbutts him. Red&nbsp;card. On his way to the locker room, he walks right past the trophy. It&nbsp;was&nbsp;<em>Against&nbsp;All&nbsp;Logic.</em></p>
         </figcaption>
         </figure>
       </div>
@@ -231,7 +225,7 @@
       const POP = { rise: 2.8, hold: 7, fall: 6, peak: 0.45 };  // seconds, and volume
       const ROAR = { start: 40.8, length: 23, delay: 1.2 };  // breaks 1.2 s into the clip
       const lastLine = letters.length - ending;
-      const popAt = lastLine - 12;  // starts on "trophy", so it peaks on the last line
+      const popAt = lastLine - 14;  // starts on "trophy", so it peaks on the last line
       const crowdFile = fetch('crowd.m4a', { priority: 'low' }).then(r => r.arrayBuffer());
       crowdFile.catch(() => {});
       let ctx, buffer, master, roar, popped = false, wanted = true;
