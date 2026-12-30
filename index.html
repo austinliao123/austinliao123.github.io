@@ -141,13 +141,8 @@
 
       const clamp = n => Math.min(1, Math.max(0, n));
 
-      // Each frame of the photo appears with its moment in the text.
-      const letterAt = phrase => text.slice(0, text.indexOf(phrase)).replaceAll(' ', '').length;
-      const COVERS = [
-        { from: 0, letters: 16 },                      // "Berlin, 2006. World..."
-        { from: letterAt('Headbutt.'), letters: 9 },
-        { from: letterAt('Red card.'), letters: 8 },
-      ];
+      // The three frames of the photo appear one by one, a third of the scroll apart.
+      const COVERS = [0, 1, 2].map(n => ({ from: letters.length * n / 3, letters: 18 }));
       const photo = document.querySelector('figure img');
       const frames = document.createElement('div');
       frames.className = 'frames';
