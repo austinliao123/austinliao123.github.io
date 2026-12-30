@@ -23,7 +23,7 @@
       padding: 24px;
     }
     /* A full, empty scroll between the photo and the intro. */
-    .story + .stage { margin-top: 60vh; }
+    .story + .intro { margin-top: 60vh; }
     /* Photo and text share one width, capped so both fit on one screen. */
     figure { width: 100%; max-width: min(1200px, 150vh); }
     img { display: block; width: 100%; height: auto; }
@@ -47,7 +47,7 @@
     }
     .about img { flex: none; order: -1; width: clamp(160px, 17vw, 240px); }
     .about p { text-wrap: balance; }
-    .about p:first-child { margin-bottom: 0.5em; }
+    .about p + p { margin-top: 0.3em; }
     .about em { white-space: nowrap; }
     @media (max-width: 700px) {
       .about { flex-direction: column; align-items: flex-start; gap: 32px; font-size: 1rem; }
@@ -63,7 +63,9 @@
     }
     /* Added by the script: holds the screen still while the letters fill in. */
     .scrub { height: 220vh; height: 220svh; }
-    .scrub .stage { position: sticky; top: 0; }
+    .scrub .stage, .reveal .stage { position: sticky; top: 0; }
+    /* Same idea for the intro: it holds still while the photo and lines appear. */
+    .reveal { height: 190vh; height: 190svh; }
     .word { white-space: nowrap; }
     /* White covers over the three frames; the script fades them away. */
     .frames { position: relative; }
@@ -128,15 +130,17 @@
         </figure>
       </div>
     </section>
-    <section class="stage">
-      <div class="about">
-        <div>
-          <p>Hi, I’m Austin. I try to live life <em>Against All Logic.</em></p>
-          <p>I invest in companies and emerging managers.</p>
-          <p>I was made in Toronto, Beijing, and California.</p>
-          <p>I am based in NYC.</p>
+    <section class="intro">
+      <div class="stage">
+        <div class="about">
+          <div>
+            <p>I’m Austin. I try to live life <em>Against All Logic.</em></p>
+            <p>I invest in companies and emerging managers.</p>
+            <p>I was made in Toronto, Beijing, and California.</p>
+            <p>I am based in NYC.</p>
+          </div>
+          <img src="austin.webp" width="408" height="540" loading="lazy" alt="Austin Liao">
         </div>
-        <img src="austin.webp" width="408" height="540" loading="lazy" alt="Austin Liao">
       </div>
     </section>
   </main>
@@ -175,6 +179,9 @@
         p.replaceChildren(spoken, visual);
       }
       story.classList.add('scrub');
+      const intro = document.querySelector('.intro');
+      const parts = [intro.querySelector('img'), ...intro.querySelectorAll('p')];
+      intro.classList.add('reveal');
 
       const clamp = n => Math.min(1, Math.max(0, n));
 
@@ -310,7 +317,15 @@
         document.addEventListener('visibilitychange', () => document.hidden ? ctx.suspend() : ctx.resume());
         paint();
       }
+      // The portrait first, then the lines one after another.
+      function paintIntro() {
+        const vh = document.documentElement.clientHeight, box = intro.getBoundingClientRect();
+        const from = vh * 0.4, to = (vh - box.height) * 0.85;
+        const at = clamp((from - box.top) / (from - to)) * (parts.length + 0.5);
+        parts.forEach((el, i) => { el.style.opacity = clamp((at - i) / 1.5); });
+      }
       function paint() {
+        paintIntro();
         const room = story.offsetHeight - document.documentElement.clientHeight;
         // Fill completes a little before the section ends, so the last line gets a beat.
         const head = clamp(scrollY / (room * 0.92)) * (letters.length + SPREAD);
