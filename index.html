@@ -34,9 +34,9 @@
       line-height: 1.22;
       letter-spacing: 0.01em;
     }
-    /* The greeting lines up with the top of the portrait, the facts with its bottom. */
     .about {
       display: flex;
+      align-items: center;
       justify-content: center;
       gap: clamp(32px, 4vw, 56px);
       width: 100%;
@@ -46,14 +46,12 @@
       letter-spacing: 0.01em;
     }
     .about img { flex: none; order: -1; width: clamp(160px, 17vw, 240px); }
-    .about div { display: flex; flex-direction: column; margin: -0.23em 0; }
     .about p { text-wrap: balance; }
-    .about p:first-child { margin-bottom: auto; }
+    .about p:first-child { margin-bottom: 0.5em; }
     .about em { white-space: nowrap; }
     @media (max-width: 700px) {
-      .about { flex-direction: column; gap: 32px; font-size: 1rem; }
+      .about { flex-direction: column; align-items: flex-start; gap: 32px; font-size: 1rem; }
       .about img { width: 140px; }
-      .about p:first-child { margin-bottom: 1.22em; }
     }
     em { font-style: normal; color: rgb(16 144 250); }
     @media (max-height: 500px) {
