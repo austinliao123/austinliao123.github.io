@@ -49,6 +49,9 @@
     .about p { text-wrap: balance; }
     .about p + p { margin-top: 0.3em; }
     .about em { white-space: nowrap; }
+    .about .contact { display: flex; gap: 1em; margin-top: 1.2em; }
+    .about a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+    .about a:hover, .about a:focus-visible { color: rgb(16 144 250); }
     @media (max-width: 700px) {
       .about { flex-direction: column; align-items: flex-start; gap: 32px; font-size: 1rem; }
       .about img { width: 140px; }
@@ -138,6 +141,7 @@
             <p>I invest in companies and emerging managers.</p>
             <p>I was made in Toronto, Beijing, and California.</p>
             <p>I am based in NYC.</p>
+            <p class="contact"><a href="mailto:al3979@columbia.edu">Email</a><a href="https://www.linkedin.com/in/austinsliao">LinkedIn</a></p>
           </div>
           <img src="austin.webp" width="408" height="540" loading="lazy" alt="Austin Liao">
         </div>
