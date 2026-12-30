@@ -35,11 +35,20 @@
       letter-spacing: 0.01em;
     }
     .about {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
       width: 100%;
       max-width: min(1200px, 150vh);
       font-size: clamp(1.125rem, 1.7vw, 1.5rem);
       line-height: 1.4;
       letter-spacing: 0.01em;
+    }
+    .about img { flex: none; width: clamp(180px, 20vw, 280px); }
+    @media (max-width: 700px) {
+      .about { flex-direction: column; align-items: flex-start; gap: 28px; }
+      .about img { order: -1; width: 160px; }
     }
     .about p { text-wrap: balance; }
     .about p + p { margin-top: 0.4em; }
@@ -49,7 +58,8 @@
       .stage { padding: 12px 24px; }
       figure { max-width: 120vh; }
       figcaption { margin-top: 10px; font-size: 0.9375rem; }
-      .about { max-width: 120vh; font-size: 0.9375rem; }
+      .about { max-width: 150vh; font-size: 0.9375rem; }
+      .about img { width: 150px; }
     }
     /* Added by the script: holds the screen still while the letters fill in. */
     .scrub { height: 220vh; height: 220svh; }
@@ -118,10 +128,13 @@
     </section>
     <section class="stage">
       <div class="about">
-        <p>Hi, I’m Austin. I try to live life <em>Against All Logic.</em></p>
-        <p>I invest in companies and emerging managers.</p>
-        <p>I was made in Toronto, Beijing, and California.</p>
-        <p>I am based in NYC.</p>
+        <div>
+          <p>Hi, I’m Austin. I try to live life <em>Against All Logic.</em></p>
+          <p>I invest in companies and emerging managers.</p>
+          <p>I was made in Toronto, Beijing, and California.</p>
+          <p>I am based in NYC.</p>
+        </div>
+        <img src="austin.webp" width="560" height="560" loading="lazy" alt="Austin Liao">
       </div>
     </section>
   </main>
