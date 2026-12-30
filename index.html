@@ -29,11 +29,12 @@
     img { display: block; width: 100%; height: auto; }
     figcaption {
       margin-top: 18px;
-      font-size: clamp(1.25rem, 2.1vw, 1.875rem);
+      font-size: clamp(1.0625rem, min(1.7vw, 2.9vh), 1.5rem);
       font-weight: 400;
       line-height: 1.22;
       letter-spacing: 0.01em;
     }
+    figcaption p + p { margin-top: 0.5em; }
     .about {
       display: flex;
       align-items: center;
@@ -57,7 +58,8 @@
     @media (max-height: 500px) {
       .stage { padding: 12px 24px; }
       figure { max-width: 120vh; }
-      figcaption { margin-top: 10px; font-size: 0.9375rem; }
+      figcaption { margin-top: 10px; font-size: 0.875rem; }
+      figcaption p + p { margin-top: 0.3em; }
       .about { max-width: 150vh; font-size: 0.9375rem; }
       .about img { width: 125px; }
     }
@@ -122,7 +124,13 @@
       <div class="stage">
         <figure>
           <img src="zidane-headbutt-triptych.jpg" width="2400" height="901" alt="Triptych of Zinedine Zidane's headbutt">
-          <figcaption>Berlin, 2006. World Cup final. 1–1. Zinedine Zidane has ten minutes left in his career. The World Cup is within reach. Marco Materazzi insults his family. Zidane turns around. Headbutt. Red card. He walks right past the trophy. It was <em>Against All Logic.</em></figcaption>
+          <figcaption>
+          <p>Berlin, 2006. World Cup final. 1–1.</p>
+          <p>There are ten minutes left in Zidane’s career. The World Cup is within reach.</p>
+          <p>Then, Marco Materazzi insults his family. Zidane turns around. He headbutts him. Red&nbsp;card.</p>
+          <p>On his way to the locker room, he walks right past the trophy.</p>
+          <p>It was <em>Against All Logic.</em></p>
+        </figcaption>
         </figure>
       </div>
     </section>
@@ -146,31 +154,32 @@
       const GRAY = 208;   // starting color, 0 (black) to 255 (white)
       const SPREAD = 2;   // how many letters are mid-fade at once
       const story = document.querySelector('.story');
-      const p = document.querySelector('figcaption');
-      const text = p.textContent;
       const AZURE = [16, 144, 250]; // the last line, same as `em` in the styles
-      const ending = p.querySelector('em').textContent.replaceAll(' ', '').length;
+      const ending = document.querySelector('figcaption em').textContent.replaceAll(' ', '').length;
 
-      // Screen readers get the whole sentence; the split letters are visual only.
-      const spoken = document.createElement('span');
-      spoken.className = 'sr';
-      spoken.textContent = text;
-      const visual = document.createElement('span');
-      visual.setAttribute('aria-hidden', 'true');
+      // Screen readers get whole sentences; the split letters are visual only.
       const letters = [];
-      text.split(' ').forEach((w, i) => {
-        if (i) visual.append(' ');
-        const word = document.createElement('span');
-        word.className = 'word';
-        for (const ch of w) {
-          const s = document.createElement('span');
-          s.textContent = ch;
-          word.append(s);
-          letters.push(s);
-        }
-        visual.append(word);
-      });
-      p.replaceChildren(spoken, visual);
+      for (const p of document.querySelectorAll('figcaption p')) {
+        const text = p.textContent;
+        const spoken = document.createElement('span');
+        spoken.className = 'sr';
+        spoken.textContent = text;
+        const visual = document.createElement('span');
+        visual.setAttribute('aria-hidden', 'true');
+        text.split(' ').forEach((w, i) => {
+          if (i) visual.append(' ');
+          const word = document.createElement('span');
+          word.className = 'word';
+          for (const ch of w) {
+            const s = document.createElement('span');
+            s.textContent = ch;
+            word.append(s);
+            letters.push(s);
+          }
+          visual.append(word);
+        });
+        p.replaceChildren(spoken, visual);
+      }
       story.classList.add('scrub');
 
       const clamp = n => Math.min(1, Math.max(0, n));
