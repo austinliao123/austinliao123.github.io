@@ -41,7 +41,7 @@
       gap: clamp(32px, 4vw, 56px);
       width: 100%;
       max-width: min(1200px, 150vh);
-      font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+      font-size: clamp(1rem, 1.25vw, 1.125rem);
       line-height: 1.22; /* same as the Zidane text */
       letter-spacing: 0.01em;
     }
@@ -49,9 +49,9 @@
     .about p { text-wrap: balance; }
     .about p + p { margin-top: 0.3em; }
     .about em { white-space: nowrap; }
-    .about .contact { display: flex; gap: 1em; margin-top: 1.2em; }
-    .about a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-    .about a:hover, .about a:focus-visible { color: rgb(16 144 250); }
+    .about .contact { display: flex; gap: 1em; margin-top: 1.2em; font-size: 0.875em; }
+    .about a { color: #767676; text-decoration: none; }
+    .about a:hover, .about a:hover span, .about a:focus-visible span { color: rgb(16 144 250) !important; }
     @media (max-width: 700px) {
       .about { flex-direction: column; align-items: flex-start; gap: 32px; font-size: 1rem; }
       .about img { width: 140px; }
@@ -67,8 +67,8 @@
     /* Added by the script: holds the screen still while the letters fill in. */
     .scrub { height: 220vh; height: 220svh; }
     .scrub .stage, .reveal .stage { position: sticky; top: 0; }
-    /* Same idea for the intro: it holds still while the photo and lines appear. */
-    .reveal { height: 190vh; height: 190svh; }
+    /* Same effect for the intro: it holds still while its letters fill in. */
+    .reveal { height: 160vh; height: 160svh; }
     .word { white-space: nowrap; }
     /* White covers over the three frames; the script fades them away. */
     .frames { position: relative; }
@@ -137,7 +137,7 @@
       <div class="stage">
         <div class="about">
           <div>
-            <p>I’m Austin. I try to live life <em>Against All Logic.</em></p>
+            <p>I’m Austin. I try to live life <em>Against&nbsp;All&nbsp;Logic.</em></p>
             <p>I invest in companies and emerging managers.</p>
             <p>I was made in Toronto, Beijing, and California.</p>
             <p>I am based in NYC.</p>
@@ -160,9 +160,8 @@
       const ending = document.querySelector('figcaption em').textContent.replaceAll(' ', '').length;
 
       // Screen readers get whole sentences; the split letters are visual only.
-      const letters = [];
-      for (const p of document.querySelectorAll('figcaption p')) {
-        const text = p.textContent;
+      function split(el) {
+        const text = el.textContent, letters = [];
         const spoken = document.createElement('span');
         spoken.className = 'sr';
         spoken.textContent = text;
@@ -180,11 +179,28 @@
           }
           visual.append(word);
         });
-        p.replaceChildren(spoken, visual);
+        el.replaceChildren(spoken, visual);
+        return letters;
       }
+      // Both texts fill in the same way: light gray, then each letter's own color.
+      function fill(letters, head, colorOf) {
+        letters.forEach((s, i) => {
+          const done = clamp((head - i) / SPREAD);
+          s.style.color = `rgb(${colorOf(i).map(c => Math.round(GRAY + (c - GRAY) * done)).join(' ')})`;
+        });
+      }
+      const letters = [...document.querySelectorAll('figcaption p')].flatMap(split);
       story.classList.add('scrub');
       const intro = document.querySelector('.intro');
-      const parts = [intro.querySelector('img'), ...intro.querySelectorAll('p')];
+      const portrait = intro.querySelector('img');
+      const introEnding = intro.querySelector('em').textContent.length;
+      const introColors = [];
+      const introLetters = [...intro.querySelectorAll('p:not(.contact), .contact a')].flatMap((el, n) => {
+        const own = split(el);
+        own.forEach((_, i) => introColors.push(
+          el.matches('a') ? [118, 118, 118] : n === 0 && i >= own.length - introEnding ? AZURE : [0, 0, 0]));
+        return own;
+      });
       intro.classList.add('reveal');
 
       const clamp = n => Math.min(1, Math.max(0, n));
@@ -321,12 +337,12 @@
         document.addEventListener('visibilitychange', () => document.hidden ? ctx.suspend() : ctx.resume());
         paint();
       }
-      // The portrait first, then the lines one after another.
       function paintIntro() {
         const vh = document.documentElement.clientHeight, box = intro.getBoundingClientRect();
-        const from = vh * 0.4, to = (vh - box.height) * 0.85;
-        const at = clamp((from - box.top) / (from - to)) * (parts.length + 0.5);
-        parts.forEach((el, i) => { el.style.opacity = clamp((at - i) / 1.5); });
+        const from = vh * 0.1, to = (vh - box.height) * 0.92;
+        const head = clamp((from - box.top) / (from - to)) * (introLetters.length + SPREAD);
+        portrait.style.opacity = clamp(head / 18);  // as the Zidane frames do
+        fill(introLetters, head, i => introColors[i]);
       }
       function paint() {
         paintIntro();
@@ -335,11 +351,7 @@
         const head = clamp(scrollY / (room * 0.92)) * (letters.length + SPREAD);
         setCrowd(head);
         for (const c of COVERS) c.el.style.opacity = 1 - clamp((head - c.from) / c.letters);
-        letters.forEach((s, i) => {
-          const done = clamp((head - i) / SPREAD);
-          const to = i >= letters.length - ending ? AZURE : [0, 0, 0];
-          s.style.color = `rgb(${to.map(c => Math.round(GRAY + (c - GRAY) * done)).join(' ')})`;
-        });
+        fill(letters, head, i => i >= letters.length - ending ? AZURE : [0, 0, 0]);
       }
       addEventListener('scroll', paint, { passive: true });
       addEventListener('resize', paint);
