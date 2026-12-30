@@ -34,25 +34,27 @@
       line-height: 1.22;
       letter-spacing: 0.01em;
     }
+    /* The greeting lines up with the top of the portrait, the facts with its bottom. */
     .about {
       display: flex;
-      align-items: center;
       justify-content: center;
       gap: clamp(32px, 4vw, 56px);
       width: 100%;
       max-width: min(1200px, 150vh);
-      font-size: clamp(1.125rem, 1.7vw, 1.5rem);
-      line-height: 1.4;
+      font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+      line-height: 1.22; /* same as the Zidane text */
       letter-spacing: 0.01em;
     }
-    .about img { flex: none; order: -1; width: clamp(150px, 14vw, 200px); }
-    @media (max-width: 700px) {
-      .about { flex-direction: column; align-items: flex-start; gap: 28px; }
-      .about img { width: 140px; }
-    }
+    .about img { flex: none; order: -1; width: clamp(160px, 17vw, 240px); }
+    .about div { display: flex; flex-direction: column; margin: -0.23em 0; }
     .about p { text-wrap: balance; }
-    .about p + p { margin-top: 0.4em; }
+    .about p:first-child { margin-bottom: auto; }
     .about em { white-space: nowrap; }
+    @media (max-width: 700px) {
+      .about { flex-direction: column; gap: 32px; font-size: 1rem; }
+      .about img { width: 140px; }
+      .about p:first-child { margin-bottom: 1.22em; }
+    }
     em { font-style: normal; color: rgb(16 144 250); }
     @media (max-height: 500px) {
       .stage { padding: 12px 24px; }
@@ -134,7 +136,7 @@
           <p>I was made in Toronto, Beijing, and California.</p>
           <p>I am based in NYC.</p>
         </div>
-        <img src="austin.webp" width="408" height="490" loading="lazy" alt="Austin Liao">
+        <img src="austin.webp" width="408" height="540" loading="lazy" alt="Austin Liao">
       </div>
     </section>
   </main>
